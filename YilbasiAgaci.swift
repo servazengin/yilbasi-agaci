@@ -625,6 +625,20 @@ final class TreeView: NSView {
         return CGPoint(x: wp.x / S, y: wp.y / S)
     }
 
+    // Karın savrulabileceği alan: pencerenin biraz içinde biter ki kar kenarda kesik görünmesin.
+    // Sınıra yaklaşan kar yavaşlayıp orada durur ve oradan yere süzülür.
+    private let snowArea = CGRect(x: 6, y: 0, width: W - 9, height: H - 6)
+
+    private func soften(_ v: CGFloat, _ lo: CGFloat, _ hi: CGFloat) -> CGFloat {
+        let band: CGFloat = 14   // sınırdan önceki yumuşak frenleme bölgesi
+        if v > hi - band { return hi - band + band * tanh((v - (hi - band)) / band) }
+        if v < lo + band { return lo + band - band * tanh(((lo + band) - v) / band) }
+        return v
+    }
+    private func inSnowArea(_ q: CGPoint) -> CGPoint {
+        CGPoint(x: soften(q.x, snowArea.minX, snowArea.maxX), y: min(soften(q.y, -100, snowArea.maxY), snowArea.maxY))
+    }
+
     private func isOnTree(_ p: CGPoint) -> Bool {
         p.y > treeBase - 4 && p.y < treeTop + 16 && (abs(p.x - CX) < halfWidth(at: p.y) + 6 || p.y > treeTop - 10)
     }
@@ -638,7 +652,10 @@ final class TreeView: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         guard dragging, let last = lastDrag else { return }
-        let p = designPoint(event)
+        let raw = designPoint(event)
+        // Sınırın dışına çıkınca yeni kar savrulmaz; havadaki kar sınırda kalıp yere düşer
+        guard snowArea.contains(raw) else { lastDrag = raw; return }
+        let p = raw
         let dx = p.x - last.x, dy = p.y - last.y
         let dist = hypot(dx, dy)
         guard dist >= 3 else { return }   // her küçük kıpırtıda değil, belli aralıklarla
@@ -689,15 +706,15 @@ final class TreeView: NSView {
 
             // Önce dağılır (sürüklemede sürükleme yönüne savrulur), sonra süzülerek yere düşer
             let k = CGFloat.random(in: 0.5...1.3)
-            let start = CGPoint(x: p.x + .random(in: -4...4), y: p.y + .random(in: -3...3))
-            let pop = CGPoint(x: start.x + .random(in: -spread...spread) + push.dx * k,
-                              y: start.y + .random(in: 0...(spread * 0.55)) + push.dy * k)
-            let end = CGPoint(x: pop.x + .random(in: -16...16) + push.dx * k * 0.8, y: ground + .random(in: 0...8))
+            let start = inSnowArea(CGPoint(x: p.x + .random(in: -4...4), y: p.y + .random(in: -3...3)))
+            let pop = inSnowArea(CGPoint(x: start.x + .random(in: -spread...spread) + push.dx * k,
+                                         y: start.y + .random(in: 0...(spread * 0.55)) + push.dy * k))
+            let end = inSnowArea(CGPoint(x: pop.x + .random(in: -16...16) + push.dx * k * 0.8, y: ground + .random(in: 0...8)))
             let path = CGMutablePath()
             path.move(to: start)
-            path.addQuadCurve(to: pop, control: CGPoint(x: (start.x + pop.x) / 2, y: max(start.y, pop.y) + 3))
-            path.addCurve(to: end, control1: CGPoint(x: pop.x + .random(in: -6...6), y: pop.y - (pop.y - end.y) * 0.3),
-                          control2: CGPoint(x: end.x + .random(in: -6...6), y: end.y + (pop.y - end.y) * 0.3))
+            path.addQuadCurve(to: pop, control: inSnowArea(CGPoint(x: (start.x + pop.x) / 2, y: max(start.y, pop.y) + 3)))
+            path.addCurve(to: end, control1: inSnowArea(CGPoint(x: pop.x + .random(in: -6...6), y: pop.y - (pop.y - end.y) * 0.3)),
+                          control2: inSnowArea(CGPoint(x: end.x + .random(in: -6...6), y: end.y + (pop.y - end.y) * 0.3)))
             let dur = Double.random(in: 1.4...2.6) * Double(max(0.5, (p.y - ground) / 120))
             let move = CAKeyframeAnimation(keyPath: "position")
             move.path = path
@@ -727,7 +744,7 @@ final class TreeView: NSView {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
-    let centerFromLeft: CGFloat = 162    // ağacın ortasının ekranın sol kenarına uzaklığı (Dock'a değmez)
+    let centerFromLeft: CGFloat = 158    // ağacın ortasının ekranın sol kenarına uzaklığı (Dock'a değmez)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: W * S, height: H * S),
