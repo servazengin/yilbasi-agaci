@@ -43,4 +43,4 @@ if launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then
 else
   launchctl bootstrap "gui/$(id -u)" "$AGENT"
 fi
-echo "Hazır! Ağaç masaüstünün sağ alt köşesinde. 🎄"
+echo "Hazır! Ağaç masaüstünün sol alt köşesinde. 🎄"

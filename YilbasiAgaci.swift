@@ -8,7 +8,7 @@ import Cocoa
 
 let W: CGFloat = 130
 let H: CGFloat = 205
-let S: CGFloat = 2.35   // ekrandaki büyüklük çarpanı
+let S: CGFloat = 2.6   // ekrandaki büyüklük çarpanı
 let CX: CGFloat = W / 2
 
 // Her çalıştırmada aynı ağacı çizmek için tohumlu rastgele sayı üreteci
@@ -31,8 +31,8 @@ func mix(_ a: RGB, _ b: RGB, _ t: CGFloat, alpha: CGFloat = 1) -> NSColor {
 func rgb(_ c: RGB, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: a) }
 
 // Renkler
-let needleDark: RGB = (0.10, 0.20, 0.14)
-let needleLight: RGB = (0.36, 0.56, 0.38)
+let needleDark: RGB = (0.05, 0.22, 0.11)
+let needleLight: RGB = (0.27, 0.58, 0.30)
 let frost: RGB = (0.95, 0.96, 0.95)
 let warm: RGB = (1.0, 0.86, 0.60)
 let velvetDeep: RGB = (0.20, 0.01, 0.04)
@@ -143,7 +143,7 @@ func drawStaticTree() {
     for y in stride(from: treeTop, through: treeBase, by: -2) { glowPath.line(to: CGPoint(x: CX + halfWidth(at: y) * 0.8, y: y)) }
     for y in stride(from: treeBase, through: treeTop, by: 2) { glowPath.line(to: CGPoint(x: CX - halfWidth(at: y) * 0.8, y: y)) }
     glowPath.close()
-    NSGradient(colors: [rgb(warm, 0.28), rgb(warm, 0.0)])?
+    NSGradient(colors: [rgb(warm, 0.20), rgb(warm, 0.0)])?
         .draw(in: glowPath, relativeCenterPosition: NSPoint(x: 0, y: -0.2))
 
     // Yoğun peri ışıkları (sabit olanlar)
@@ -210,7 +210,7 @@ func drawSpray(from a: CGPoint, to b: CGPoint, lit: CGFloat, rng: inout SeededRN
             let ang = base + side * r(0.6, 1.05)
             let e = CGPoint(x: p.x + cos(ang) * nLen, y: p.y + sin(ang) * nLen)
             let up = sin(ang) > 0
-            let frostChance = 0.06 + 0.38 * t + (up ? 0.22 : -0.12)
+            let frostChance = 0.03 + 0.27 * t + (up ? 0.15 : -0.12)
             let color: NSColor
             if r(0, 1) < frostChance {
                 color = mix(needleLight, frost, r(0.45, 1), alpha: r(0.85, 1))
@@ -727,7 +727,7 @@ final class TreeView: NSView {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
-    let centerFromRight: CGFloat = 164   // ağacın ortasının ekranın sağ kenarına uzaklığı (Dock'a değmez)
+    let centerFromLeft: CGFloat = 162    // ağacın ortasının ekranın sol kenarına uzaklığı (Dock'a değmez)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: W * S, height: H * S),
@@ -756,7 +756,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         // Ekranın en alt kenarından başlar; Dock'un sağında, sağ kenardan taşmadan durur
         let f = screen.frame
-        window.setFrameOrigin(NSPoint(x: f.maxX - centerFromRight - W * S / 2, y: f.minY - 2 * S))
+        window.setFrameOrigin(NSPoint(x: f.minX + centerFromLeft - W * S / 2, y: f.minY - 2 * S))
     }
 }
 

@@ -1,6 +1,6 @@
 # 🎄 Yılbaşı Ağacı
 
-macOS masaüstünün sağ alt köşesinde duran, karlı, bordo kurdeleli ve ışıklı bir yılbaşı ağacı.
+macOS masaüstünün sol alt köşesinde duran, karlı, bordo kurdeleli ve ışıklı bir yılbaşı ağacı.
 
 <p align="center">
   <img src="ornek.gif" alt="Ağaca tıklayınca ve sürükleyince kar dökülüyor" width="364">
@@ -46,6 +46,6 @@ cd yilbasi-agaci
 `YilbasiAgaci.swift` dosyasındaki şu değerlerle oynayabilirsiniz:
 
 - `S` (dosyanın başında): ağacın boyutu
-- `centerFromRight` (`AppDelegate` içinde): ağacın ortasının ekranın sağ kenarına uzaklığı (Dock'a değiyorsa büyütün)
+- `centerFromLeft` (`AppDelegate` içinde): ağacın ortasının ekranın sol kenarına uzaklığı (Dock'a değiyorsa küçültün)
 
 Değişiklikten sonra `./kur.sh` komutunu tekrar çalıştırın.
