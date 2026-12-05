@@ -2,6 +2,14 @@
 
 macOS masaüstünün sağ alt köşesinde duran, karlı, bordo kurdeleli ve ışıklı bir yılbaşı ağacı.
 
+<p align="center">
+  <img src="ornek.gif" alt="Ağaca tıklayınca ve sürükleyince kar dökülüyor" width="364">
+</p>
+
+<p align="center"><i>Işıklar yanıp sönüyor; ağaca tıklayınca ya da tıklayıp sürükleyince kar dökülüyor.</i></p>
+
+Açık ve koyu arka planda:
+
 ![Önizleme](onizleme.png)
 
 ## Özellikler
