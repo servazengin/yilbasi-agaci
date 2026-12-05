@@ -8,6 +8,10 @@ macOS masaüstünün sol alt köşesinde duran, karlı, bordo kurdeleli ve ış�
 
 <p align="center"><i>Işıklar yanıp sönüyor; ağaca tıklayınca ya da tıklayıp sürükleyince kar dökülüyor.</i></p>
 
+Masaüstünde böyle görünüyor:
+
+![Masaüstünde](masaustu.jpg)
+
 Açık ve koyu arka planda:
 
 ![Önizleme](onizleme.png)
